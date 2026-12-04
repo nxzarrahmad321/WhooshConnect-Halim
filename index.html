@@ -445,7 +445,6 @@ function navigate(){
   document.getElementById('page-'+target).classList.add('active');
   const nav = document.querySelector('.navitem[data-page="'+target+'"]'); if(nav) nav.classList.add('active');
   render();
-  runCountups(); // animasi angka "menghitung naik" -- hanya dipicu saat pindah halaman, bukan tiap edit
 }
 window.addEventListener('hashchange', navigate);
 
@@ -768,6 +767,8 @@ function render(){
     document.getElementById('log').innerHTML = logs.length ? logs.slice().reverse().map(l=>`<div class="logitem"><b>${l.kode} (${l.jam})</b>Rekomendasi: "${l.rekom}" → ${l.decided}</div>`).join('')
       : '<p class="empty">Belum ada keputusan. Buka halaman Rekomendasi Feeder untuk Approve/Override.</p>';
   }
+
+  runCountups(); // animasi angka "menghitung naik" -- dipanggil di akhir render() supaya selalu ikut ter-update, baik saat pindah halaman maupun saat data diedit
 }
 
 async function updateField(i,field,value){
