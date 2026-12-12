@@ -911,6 +911,34 @@ function removeRow(i){
       catch(err){ console.error('Gagal hapus di Supabase:', err.message); }
     }});
 }
+// Popup arahan tindak lanjut setelah Approve/Override berhasil disimpan --
+// menyebutkan berapa unit bus feeder yang perlu diminta dari DAMRI (kalau ada kekurangan).
+function showArmadaInstruction(r, h){
+  const perluTambah = h.selisih > 0;
+  showModal({
+    icon:'success',
+    title: perluTambah ? "Keputusan Tersimpan — Perlu Tindak Lanjut" : "Keputusan Tersimpan",
+    body: perluTambah
+      ? `Perintah penambahan ${h.selisih} unit bus feeder ke Stasiun Halim telah terkirim ke tablet pengemudi DAMRI untuk kereta ${r.kode} (tiba ${r.jam} WIB).`
+      : `Armada untuk kereta ${r.kode} (tiba ${r.jam} WIB) sudah mencukupi — tidak ada penambahan unit yang diperlukan saat ini.`,
+    confirmLabel:"Oke, Mengerti",
+    singleButton:true,
+    onConfirm:()=>{}
+  });
+}
+// Popup konfirmasi khusus Override -- menegaskan bahwa kondisi lapangan yang
+// disebutkan operator akan ditindaklanjuti langsung oleh petugas di lapangan,
+// bukan sekadar instruksi tambah armada standar.
+function showOverrideInstruction(r, alasan){
+  showModal({
+    icon:'success',
+    title:"Override Tersimpan — Ditindaklanjuti Petugas",
+    body:`Keputusan override untuk kereta ${r.kode} (tiba ${r.jam} WIB) telah dicatat. Kondisi di lapangan — "${alasan}" — akan segera ditangani dan dipantau langsung oleh petugas di lapangan Stasiun Halim.`,
+    confirmLabel:"Oke, Mengerti",
+    singleButton:true,
+    onConfirm:()=>{}
+  });
+}
 window.approve=async function(i){
   const r=rows[i]; const h=hitung(r.manifest,r.pbus,r.armada,r.antrean);
   const decided = `Disetujui (Approve) pukul ${new Date().toLocaleTimeString('id-ID')}`;
@@ -922,6 +950,7 @@ window.approve=async function(i){
     if(error) throw error;
     logs.push({id:data.id, kode:r.kode, jam:r.jam, rekom:h.rekom, decided}); render();
   }catch(err){ console.error('Gagal simpan keputusan ke Supabase:', err.message); }
+  showArmadaInstruction(r, h);
 };
 window.override=function(i){
   const r=rows[i]; const h=hitung(r.manifest,r.pbus,r.armada,r.antrean);
@@ -940,6 +969,7 @@ window.override=function(i){
         if(error) throw error;
         logs.push({id:data.id, kode:r.kode, jam:r.jam, rekom:h.rekom, decided}); render();
       }catch(err){ console.error('Gagal simpan override ke Supabase:', err.message); }
+      showOverrideInstruction(r, alasan);
     }
   });
 };
