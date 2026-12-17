@@ -225,6 +225,51 @@ table.sched tbody tr:nth-child(even){background:var(--surface-2)}
 }
 .parkir-ic{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; margin-bottom:4px}
 
+/* ===================== TAMPILAN MOBILE / RESPONSIVE ===================== */
+.mobile-topbar{display:none}
+.sidebar-backdrop{display:none}
+
+@media (max-width:860px){
+  .shell{display:block}
+  .mobile-topbar{
+    display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:40;
+    background:linear-gradient(120deg,var(--sidebar1),var(--sidebar2)); color:#fff;
+    padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
+  }
+  .mobile-topbar .hamburger{
+    width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.12); color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:1.15rem; cursor:pointer; flex-shrink:0; font-family:inherit; line-height:1;
+  }
+  .mobile-topbar b{font-size:.92rem; font-weight:800; letter-spacing:.01em}
+
+  .sidebar{
+    position:fixed; top:0; left:0; height:100vh; width:250px; z-index:70;
+    transform:translateX(-100%); transition:transform .28s cubic-bezier(.2,.8,.25,1);
+    box-shadow:14px 0 36px rgba(0,0,0,.3);
+    padding-top:calc(22px + env(safe-area-inset-top,0px));
+  }
+  .sidebar.open{ transform:translateX(0); }
+
+  .sidebar-backdrop{
+    display:block; position:fixed; inset:0; background:rgba(10,8,20,.5); z-index:65;
+    opacity:0; pointer-events:none; transition:opacity .28s ease;
+  }
+  .sidebar-backdrop.show{ opacity:1; pointer-events:auto; }
+
+  .main{ padding:18px 16px 50px; width:100%; }
+  .addform{ grid-template-columns:1fr !important; }
+  .modal-box{ max-width:92vw; }
+  .pagehead h1{ font-size:1.15rem; }
+  .card, .stat-card, .parkir-card{ padding:16px; }
+}
+@media (max-width:480px){
+  .stat-grid{ grid-template-columns:1fr; }
+  .hero-banner{ height:120px; margin-bottom:16px; }
+  .main{ padding:16px 12px 46px; }
+  .login-card{ padding:28px 20px; }
+}
+
 </style>
 </head>
 <body>
@@ -246,6 +291,11 @@ table.sched tbody tr:nth-child(even){background:var(--surface-2)}
 </div>
 
 <div id="app">
+<div class="mobile-topbar">
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="Buka menu">☰</button>
+  <b>WHOOSHCONNECT</b>
+</div>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
 <div class="shell">
   <div class="sidebar">
     <button class="logo" onclick="showProfile()">
@@ -561,8 +611,20 @@ function navigate(){
   document.getElementById('page-'+target).classList.add('active');
   const nav = document.querySelector('.navitem[data-page="'+target+'"]'); if(nav) nav.classList.add('active');
   render();
+  toggleSidebar(false); // di mobile, menu otomatis tertutup begitu halaman dipilih
 }
 window.addEventListener('hashchange', navigate);
+
+// Buka/tutup menu sidebar ala "drawer" khusus tampilan mobile/sempit.
+// Tidak berpengaruh di layar lebar, karena sidebar di sana memang selalu terlihat.
+function toggleSidebar(force){
+  const sidebar = document.querySelector('.sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if(!sidebar || !backdrop) return;
+  const show = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', show);
+  backdrop.classList.toggle('show', show);
+}
 
 // Animasi angka kartu statistik menghitung naik dari 0 ke nilai akhir.
 // Menghormati preferensi "Reduce Motion" pengguna (langsung tampil tanpa animasi).
